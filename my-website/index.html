@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>年間・週間時間割総合検索システム</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <script>
+    (function() {
+      var base = "https://" + "www." + "gstatic" + ".com/firebasejs/9.23.0/";
+      var s1 = document.createElement("script");
+      s1.src = base + "firebase-app-compat.js";
+      s1.async = false;
+      document.head.appendChild(s1);
+
+      var s2 = document.createElement("script");
+      s2.src = base + "firebase-database-compat.js";
+      s2.async = false;
+      document.head.appendChild(s2);
+    })();
+  </script>
+</head>
+<body>
+
+  <div id="appRoot"></div>
+  <script>
+  window.addEventListener("error", function(e) {
+    document.body.innerHTML = '<div style="background:#ffebee; color:#c62828; padding:20px; font-weight:bold; font-size:16px;">エラー: ' + e.message + '<br>場所: ' + e.lineno + '行目</div>';
+  });
+</script>
+  <script src="script.js"></script>
+</body>
+</html>

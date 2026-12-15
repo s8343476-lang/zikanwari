@@ -1,0 +1,686 @@
+* { box-sizing: border-box; }
+body {
+    font-family: sans-serif;
+    background: #f5f5f5;
+    padding: 12px;
+    max-width: 900px;
+    margin: 0 auto;
+    color: #2c3e50;
+}
+h1 { font-size: 20px; text-align: center; margin: 10px 0 15px; }
+h2 { font-size: 17px; text-align: center; margin: 0 0 12px; }
+h3 { font-size: 15px; text-align: center; margin: 10px 0; }
+
+/* ログイン画面 */
+.login-container { background: #fff; padding: 25px 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 380px; margin: 40px auto; text-align: center; }
+.login-input { width: 85%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; }
+.login-btn {
+    padding: 10px 24px;
+    background: #e67e22;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 15px;
+}
+.login-error { color: #d63031; font-weight: bold; margin-top: 10px; display: none; font-size: 13px; }
+.user-status { text-align: right; font-weight: bold; color: #7f8c8d; font-size: 12px; margin-bottom: 5px; }
+
+#mainContent { display: none; }
+.home-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.home-header h2 { margin: 0; }
+
+.tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+.tab-btn { padding: 8px 14px; background: #e67e22; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
+.edit-toggle-btn { padding: 8px 14px; background: #7f8c8d; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
+.edit-toggle-btn.editing { background: #e74c3c; }
+
+.panel, .res { display: none; background: #fff; padding: 14px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 15px; }
+.group { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.label { font-weight: bold; min-width: 65px; font-size: 13px; }
+.btn { padding: 6px 11px; border: 1px solid #ddd; background: #fff; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn.active {
+    background: #e67e22;
+    color: white;
+    font-weight: bold;
+    border-color: #d35400;
+}
+
+/* スマホ・PC表示統一（常に2列グリッド） */
+.home-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+.home-card { padding: 14px 10px; background: #fff; border: 2px solid #e67e22; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; color: #2c3e50; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 5px; transition: 0.2s; min-height: 82px; }
+.home-card:hover:not(:disabled) {
+    background: #fff3e6;
+}
+
+/* 週間時間割：黄緑 */
+.home-card.weekly-card:hover:not(:disabled) {
+    background: #f1f8e9;
+}
+
+/* 年間時間割・検索：青 */
+.home-card.annual-card:hover:not(:disabled),
+.home-card.search-card:hover:not(:disabled) {
+    background: #e8f4fd;
+}
+
+/* 年間行事予定：紫 */
+.home-card.event-card:hover:not(:disabled) {
+    background: #f3e5f5;
+}
+
+.home-card:hover:not(:disabled) small {
+    color: #ffffff;
+}
+.home-card small { font-size: 11px; font-weight: normal; color: #7f8c8d; line-height: 1.3; }
+.home-card.weekly-card {
+    border-color: #e67e22;
+    background: #fff;
+}
+
+.home-card.event-card {
+    border-color: #e67e22;
+    background: #fff;
+}
+.home-card.danger-card { border-color: #e74c3c; color: #c0392b; }
+.home-card:disabled { border-color: #ccc; color: #999; cursor: not-allowed; }
+/* テーブルはみ出し防止 */
+.table-wrap { width: 100%; overflow-x: auto; margin-top: 8px; }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+th, td { border: 1px solid #ccc; padding: 5px 3px; text-align: center; word-wrap: break-word; overflow-wrap: break-word; line-height: 1.25; }
+th { background: #34495e; color: white; font-size: 11px; }
+th:first-child, td:first-child { width: 38px; background: #f8f9fa; color: #2c3e50; font-weight: bold; }
+th:first-child { background: #2c3e50; color: white; }
+
+/* 教科ごとの色分け */
+.sub-jp { background: #fff0f3 !important; color: #880e4f; }
+.sub-math { background: #e8f4fd !important; color: #0d47a1; }
+.sub-eng { background: #f3e8fd !important; color: #4a148c; }
+.sub-biz { background: #fff8e1 !important; color: #e65100; }
+.sub-info { background: #e0f7fa !important; color: #006064; }
+.sub-soc { background: #f1f8e9 !important; color: #33691e; }
+.sub-sci { background: #e8f5e9 !important; color: #1b5e20; }
+.sub-pe { background: #e3f2fd !important; color: #1565c0; font-weight: bold; }
+.sub-art { background: #fce4ec !important; color: #ad1457; }
+.spec { background: #ffeaa7 !important; font-weight: bold; color: #d63031; }
+.weekly-changed { background: #fadbd8 !important; font-weight: bold; color: #c0392b; border: 2px solid #e74c3c !important; }
+
+/* 編集用セレクトボックス・複数選択UI */
+.edit-select { width: 100%; max-width: 100%; padding: 2px 1px; border: 1px solid #e67e22; border-radius: 3px; background-color: #fff; font-size: 11px; font-weight: bold; }
+.multi-box { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.multi-btn { font-size: 10px; padding: 2px 6px; background: #e67e22; color: white; border: none; border-radius: 3px; cursor: pointer; }
+.multi-modal { background: #f8f9fa; border: 2px solid #3498db; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+.multi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 180px; overflow-y: auto; margin: 8px 0; font-size: 12px; text-align: left; }
+
+/* 行事予定・履歴リスト */
+.event-list, .history-list { list-style: none; padding: 0; max-height: 320px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; background: #fafafa; }
+.event-list li, .history-list li { padding: 8px 10px; border-bottom: 1px solid #eee; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.event-date-badge { background: #8e44ad; color: white; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+.history-time { color: #7f8c8d; font-size: 11px; margin-right: 6px; }
+.history-badge { background: #e74c3c; color: white; padding: 2px 5px; border-radius: 3px; font-size: 10px; font-weight: bold; margin-right: 5px; }
+
+/* ホームメニュー */
+.home-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 900px;
+    margin: 30px auto;
+    box-sizing: border-box;
+}
+
+.home-card {
+    min-height: 170px;
+    padding: 25px 15px;
+    background: white;
+    border: 2px solid #e67e22;
+    border-radius: 8px;
+    color: #2c3e50;
+    font-size: 21px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.home-card:hover {
+    background: #fff3e6;
+}
+
+.home-card small {
+    display: block;
+    font-size: 13px;
+    font-weight: normal;
+    color: #7f8c8d;
+    margin-top: 15px;
+}
+
+.home-card.room {
+    grid-column: 1 / -1;
+    border-color: #bdc3c7;
+    color: #7f8c8d;
+    cursor: default;
+}
+
+@media (max-width: 500px) {
+    .home-menu {
+        grid-template-columns: 1fr;
+    }
+
+    .home-card.room {
+        grid-column: auto;
+    }
+}
+
+.home-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.home-header h2 {
+    margin: 0;
+}
+
+.home-header {
+    position: relative;
+    justify-content: center;
+}
+
+.home-header {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 15px;
+    gap: 8px;
+}
+
+.home-header h2 {
+    margin: 0;
+    margin-right: auto;
+}
+
+.home-header button {
+    position: static;
+    flex-shrink: 0;
+}
+
+.panel {
+    display: none;
+}
+
+#panelSettings {
+    display: none;
+}
+
+#panelSettings .home-card {
+    width: calc(50% - 8px);
+    box-sizing: border-box;
+}
+
+#panelSettings {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+}
+
+#panelSettings .home-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: none;
+    margin: 30px 0;
+    box-sizing: border-box;
+}
+
+#panelSettings .home-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.home-card:disabled {
+    background: #e0e0e0;
+    border-color: #bdbdbd;
+    color: #888;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.subject-category h3 {
+    text-align: left;
+}
+
+.subject-category h3 {
+    margin-bottom: 12px;
+}
+
+/* 教科ボタン一覧 */
+.subject-button-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+/* 教科ボタンの高さ・文字位置を統一 */
+.subject-select-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 42px;
+    padding: 0 14px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* ダークモード */
+body.dark-mode {
+    background: #1e1e1e;
+    color: #eeeeee;
+}
+
+body.dark-mode .panel,
+body.dark-mode .res,
+body.dark-mode .home-card {
+    background: #2d2d2d;
+    color: #eeeeee;
+}
+
+body.dark-mode .home-header {
+    background: transparent;
+    color: #eeeeee;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background: #3a3a3a;
+    color: #ffffff;
+    border-color: #666666;
+}
+
+body.dark-mode button {
+    color: #ffffff;
+}
+
+/* ダークモード時のボタン */
+body.dark-mode button {
+    background-color: #3a3a3a;
+    color: #eeeeee;
+}
+
+/* ボタンにカーソルを合わせたとき */
+body.dark-mode button:hover {
+    background-color: #505050;
+}
+
+body.dark-mode #passInput {
+    background-color: #3a3a3a !important;
+    color: #eeeeee !important;
+    border-color: #666666;
+}
+
+body.dark-mode table,
+body.dark-mode th,
+body.dark-mode td {
+    background-color: #2d2d2d;
+    color: #eeeeee;
+    border-color: #555555;
+}
+
+/* ダークモード：年間・週間時間割 */
+body.dark-mode .table-wrap {
+    background: #2d2d2d;
+}
+
+body.dark-mode table td {
+    background-color: #2d2d2d;
+    color: #eeeeee;
+    border-color: #555;
+}
+
+/* 左端の校時欄 */
+body.dark-mode th:first-child,
+body.dark-mode td:first-child {
+    background-color: #383838 !important;
+    color: #eeeeee !important;
+}
+
+/* 教科ごとの色分け */
+body.dark-mode .sub-jp { background: #493039 !important; color: #ffc5d4 !important; }
+body.dark-mode .sub-math { background: #263b50 !important; color: #b8dcff !important; }
+body.dark-mode .sub-eng { background: #40304f !important; color: #dfc0ff !important; }
+body.dark-mode .sub-biz { background: #50402a !important; color: #ffdda0 !important; }
+body.dark-mode .sub-info { background: #24464a !important; color: #a9e8ed !important; }
+body.dark-mode .sub-soc { background: #34452b !important; color: #c9e8b2 !important; }
+body.dark-mode .sub-sci { background: #29452e !important; color: #b9e8bd !important; }
+body.dark-mode .sub-pe { background: #293e50 !important; color: #b8dcff !important; }
+body.dark-mode .sub-art { background: #50303e !important; color: #ffc5d8 !important; }
+body.dark-mode .spec { background: #514326 !important; color: #ffe29b !important; }
+body.dark-mode .weekly-changed { background: #502c2c !important; color: #ffc0c0 !important; }
+
+/* ダークモード：曜日・校時の見出し */
+body.dark-mode table th {
+    background-color: #252525 !important;
+    color: #ffffff !important;
+    border-color: #555555 !important;
+}
+
+/* ダークモード：校時の列 */
+body.dark-mode table td:first-child {
+    background-color: #252525 !important;
+    color: #ffffff !important;
+    border-color: #555555 !important;
+}
+
+/* ダークモード：校時の見出し */
+body.dark-mode table thead th:first-child {
+    background: #252525 !important;
+    color: #ffffff !important;
+    border-color: #555555 !important;
+}
+
+/* ダークモード：年間行事予定 */
+body.dark-mode .event-list {
+    background: #2d2d2d;
+    border-color: #555555;
+}
+
+body.dark-mode .event-list li {
+    background: #2d2d2d;
+    color: #eeeeee;
+    border-bottom-color: #555555;
+}
+
+body.dark-mode .event-date-badge {
+    background: #713b91;
+    color: #ffffff;
+}
+
+/* ダークモード：週間時間割の説明文 */
+body.dark-mode .weekly-note {
+    color: #cccccc !important;
+}
+
+/* ダークモード：日付選択カレンダー */
+body.dark-mode input[type="date"] {
+    color-scheme: dark;
+}
+
+/* ダークモード：週間時間割の説明文 */
+body.dark-mode .weekly-note {
+    color: #cccccc !important;
+}
+
+/* 週間・年間時間割のパネル枠線 */
+.weekly-panel {
+    border: 2px solid #8BC34A;
+}
+
+.annual-panel {
+    border: 2px solid #4285C5;
+}
+
+.weekly-card {
+    border: 2px solid #8BC34A !important;
+}
+
+.annual-card {
+    border: 2px solid #4285C5 !important;
+}
+
+/* 年間時間割検索・年間行事予定 */
+.search-card {
+    border: 2px solid #4285C5 !important;
+}
+
+.event-card {
+    border: 2px solid #9B59B6 !important;
+}
+
+/* ライトモード：淡い教科別枠線 */
+.subject-select-btn.sub-jp { border: 2px solid #f2b8c8; }
+.subject-select-btn.sub-math { border: 2px solid #b3d5f2; }
+.subject-select-btn.sub-eng { border: 2px solid #d0b8ed; }
+.subject-select-btn.sub-biz { border: 2px solid #f5d49b; }
+.subject-select-btn.sub-info { border: 2px solid #a9dce0; }
+.subject-select-btn.sub-soc { border: 2px solid #c5ddb0; }
+.subject-select-btn.sub-sci { border: 2px solid #b5d9b9; }
+.subject-select-btn.sub-pe { border: 2px solid #b5d5f2; }
+.subject-select-btn.sub-art { border: 2px solid #efb8cc; }
+.subject-select-btn.spec { border: 2px solid #f0d47d; }
+
+/* 選択検索ボタンの角を丸くする */
+.subject-select-btn {
+    border-radius: 8px;
+}
+
+/* ダークモード：教科別枠線 */
+body.dark-mode .subject-select-btn.sub-jp { border-color: #d98da8; }
+body.dark-mode .subject-select-btn.sub-math { border-color: #83b8e0; }
+body.dark-mode .subject-select-btn.sub-eng { border-color: #b99add; }
+body.dark-mode .subject-select-btn.sub-biz { border-color: #d9b477; }
+body.dark-mode .subject-select-btn.sub-info { border-color: #82c5cc; }
+body.dark-mode .subject-select-btn.sub-soc { border-color: #a5c98b; }
+body.dark-mode .subject-select-btn.sub-sci { border-color: #8fc49a; }
+body.dark-mode .subject-select-btn.sub-pe { border-color: #83b8e0; }
+body.dark-mode .subject-select-btn.sub-art { border-color: #d98da8; }
+body.dark-mode .subject-select-btn.spec { border-color: #d9bd72; }
+
+.teacher-class-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.teacher-class-grade {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+.teacher-class-grade label {
+    display: block;
+    margin: 5px 0;
+}
+
+/* ホームカードのホバー時も説明文の色を維持 */
+.home-card:hover:not(:disabled) {
+    color: #2c3e50;
+}
+
+.home-card:hover:not(:disabled) small {
+    color: #7f8c8d !important;
+}
+
+/* データ初期化：赤系のホバー */
+.home-card.danger-card:hover:not(:disabled) {
+    background: #fdecea;
+}
+
+/* ダークモード：通常カードのホバー色 */
+body.dark-mode .home-card.weekly-card:hover:not(:disabled) {
+    background: #35452b !important;
+}
+
+body.dark-mode .home-card.annual-card:hover:not(:disabled),
+body.dark-mode .home-card.search-card:hover:not(:disabled) {
+    background: #263b50 !important;
+}
+
+body.dark-mode .home-card.event-card:hover:not(:disabled) {
+    background: #49304f !important;
+}
+
+/* ダークモード：ホームカードのホバー */
+body.dark-mode .home-card:hover:not(:disabled) {
+    background: #3a3a3a !important;
+    color: #ffffff !important;
+}
+
+/* 緑枠 */
+body.dark-mode .home-card.weekly-card:hover:not(:disabled) {
+    background: #35452b !important;
+}
+
+/* 青枠 */
+body.dark-mode .home-card.annual-card:hover:not(:disabled),
+body.dark-mode .home-card.search-card:hover:not(:disabled) {
+    background: #263b50 !important;
+}
+
+/* 紫枠 */
+body.dark-mode .home-card.event-card:hover:not(:disabled) {
+    background: #49304f !important;
+}
+
+/* オレンジ枠 */
+body.dark-mode .home-card:not(.weekly-card):not(.annual-card):not(.search-card):not(.event-card):not(.danger-card):hover:not(:disabled) {
+    background: #49351f !important;
+}
+
+/* 説明文はすべて白 */
+body.dark-mode .home-card:hover:not(:disabled) small {
+    color: #ffffff !important;
+}
+
+/* データ初期化 */
+body.dark-mode .home-card.danger-card {
+    color: #e74c3c !important;
+}
+
+body.dark-mode .home-card.danger-card:hover:not(:disabled) {
+    background: #4a2929 !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode .home-card.danger-card:hover:not(:disabled) small {
+    color: #ffffff !important;
+}
+
+/* ダークモード：ホームカードの説明文は常に白 */
+body.dark-mode .home-card small {
+    color: #ffffff !important;
+}
+
+/* 教員の勤務状態 */
+.status-home {
+    background: #dcedc8;
+    color: #33691e;
+    font-weight: bold;
+}
+
+.status-upcoming {
+    background: #fff3cd;
+    color: #856404;
+    font-weight: bold;
+}
+
+.status-away {
+    background: #ffcdd2;
+    color: #b71c1c;
+    font-weight: bold;
+}
+
+/* ダークモード */
+body.dark-mode .status-home {
+    background: #34452b !important;
+    color: #c9e8b2 !important;
+}
+
+body.dark-mode .status-upcoming {
+    background: #50402a !important;
+    color: #ffdda0 !important;
+}
+
+body.dark-mode .status-away {
+    background: #502c2c !important;
+    color: #ffc0c0 !important;
+}
+/* 🛒 POSシステム用スタイル */
+.pos-card {
+    border: 2px solid #e67e22 !important;
+}
+
+.pos-panel {
+    border: 2px solid #e67e22;
+}
+
+.pos-summary-box {
+    background: #fff8e1;
+    border: 2px solid #f39c12;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+}
+
+.pos-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.pos-item-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pos-price-tag {
+    background: #e67e22;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pos-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ダークモード対応 */
+body.dark-mode #posItemAddArea {
+    background: #383838 !important;
+    border-color: #555555 !important;
+}
+
+body.dark-mode #posItemAddArea div {
+    color: #eeeeee !important;
+}
+
+body.dark-mode .pos-summary-box {
+    background: #49351f !important;
+    border-color: #d35400 !important;
+}
+
+body.dark-mode .pos-summary-box div:first-child {
+    color: #cccccc !important;
+}
+
+body.dark-mode .pos-summary-box div:last-child {
+    color: #ffdda0 !important;
+}
+
+body.dark-mode .pos-item-row {
+    background: #2d2d2d !important;
+    border-color: #555555 !important;
+    color: #eeeeee !important;
+}
+
+body.dark-mode .pos-item-controls span {
+    color: #dddddd !important;
+}
